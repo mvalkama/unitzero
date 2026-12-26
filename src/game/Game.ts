@@ -101,10 +101,13 @@ export class Game {
   showControls() { this.ui.toggleMenu(false); this.ui.card(true); }
   begin(s: Chapter = 'foot') { document.body.classList.add('play'); this.audio.resume(); this.running = true; this.restart(s); }
 
+  /** start screen: a slow circle around the city, above every roof on the way, looking in at the skyline */
+  titleCam(a: number) { G.camera.position.set(0, 0, 0); G.rig.root.position.set(Math.sin(a) * 215, 48, Math.cos(a) * 215); G.rig.root.updateMatrixWorld(); G.camera.quaternion.setFromEuler(new THREE.Euler(-0.1, a + 0.2, 0, 'YXZ')); }
+  /** tests: hold the circle at this angle */ titleAt: number | null = null;
   frame(fixed?: number) {
     const now = performance.now(), raw = (now - this.last) / 1000; this.last = now; let dt = fixed ?? Math.min(raw, 0.05); this.fps += (1 / Math.max(raw, 0.001) - this.fps) * 0.05; const I = G.input as Input, paused = this.ui.menuOpen || this.ui.cardOpen || this.away || !this.running; const udt = dt; dt *= this.timeScale; G.dt = dt; if (!paused) G.time += dt;
     I.mute = this.glide.active && !paused; I.update(dt); Seat.track(udt); updateHead(); if (this.recal > 0 && --this.recal === 0) { Seat.calibrate(); if (this.mode === this.foot) { const p = this.foot.pos.clone(); this.foot.enter(); this.foot.teleport(p, G.rig.deskYaw); } }
-    if (paused) { if (!this.running) { const a = now * 0.00006; G.camera.position.set(0, 0, 0); G.rig.root.position.set(26 + Math.sin(a) * 90, 24, 60 + Math.cos(a) * 90); G.camera.lookAt(0, 0, 0); G.rig.root.updateMatrixWorld(); G.camera.quaternion.setFromEuler(new THREE.Euler(-0.08, a + 0.3, 0, 'YXZ')); } this.ui.update(udt); }
+    if (paused) { if (!this.running) this.titleCam(this.titleAt ?? now * 0.00003 + 0.6); this.ui.update(udt); }
     else {
       this.foot.aiming = this.weapons.busy; this.weapons.run = this.foot.vel.lengthSq() > 9 ? this.foot.run : 0; this.foot.indoors = this.mission.step === 'lift' || this.mission.step === 'hangar' && this.foot.pos.z < -331 || this.orbit.peaceful;
       this.foot.blockJump = !!this.ui.active; this.mode.update(dt); if (this.glide.active) { this.ui.vignette = 0.85; this.glide.update(dt); }

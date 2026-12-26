@@ -368,3 +368,12 @@ export async function vrsound({ pg, ev, wait, until }) {
   // headset taken off and put back on, quickly
   await ev(() => { game.setAway(true); game.setAway(false); }); await wait(1500); console.log('off and on', await ev(() => lvl())); await ev(() => game.setAway(true)); await wait(1500); console.log('off       ', await ev(() => G.audio.debug.ctx.state)); await ev(() => game.setAway(false)); await wait(1200); console.log('on again  ', await ev(() => lvl()));
 }
+/** start screen: the camera's whole loop. "roof" = highest city or prop model point within 15 m sideways of the path */
+export async function title({ ev, wait, shot }) {
+  console.log(await ev(() => { const cell = 5, H = new Map(), v = G.camera.position.clone(); for (const m of G.scene.children.flatMap(o => { const l = []; o.traverse(c => { if (c.isMesh && !c.isInstancedMesh && (c.name === 'city' || c.name === 'props' || c.name === 'billboards')) l.push(c); }); return l; })) { m.updateWorldMatrix(true, false); const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); const k = Math.round(v.x / cell) + ',' + Math.round(v.z / cell); if (v.y > (H.get(k) ?? 0)) H.set(k, v.y); } }
+    for (const b of G.world.buildings) for (let x = b.min.x; x <= b.max.x + 4; x += 4) for (let z = b.min.z; z <= b.max.z + 4; z += 4) { const k = Math.round(x / cell) + ',' + Math.round(z / cell); if (b.max.y > (H.get(k) ?? 0)) H.set(k, b.max.y); }
+    const roof = (x, z) => { let m = 0; const a = Math.round(x / cell), b = Math.round(z / cell); for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) m = Math.max(m, H.get((a + i) + ',' + (b + j)) ?? 0); return m; }, out = ['cells ' + H.size + ', highest ' + Math.max(...H.values()).toFixed(0)];
+    for (const cz of [0, 40]) for (const r of [120, 150, 180, 210, 240]) { let m = 0; for (let a = 0; a < 6.28; a += .02) m = Math.max(m, roof(Math.sin(a) * r, cz + Math.cos(a) * r)); out.push(`circle z${cz} r${r}: roof ${m.toFixed(0)}`); }
+    if (game.titleCam) { let m = 1e9, at = 0; for (let a = 0; a < 6.284; a += .01) { game.titleCam(a); const p = G.rig.root.position, d = p.y - roof(p.x, p.z); if (d < m) { m = d; at = a; } } out.push(`used path: at least ${m.toFixed(1)} m above everything near it (at ${at.toFixed(2)})`); } return out.join('\n'); }));
+  for (let i = 0; i < 6; i++) { await ev(i => { game.titleAt = i / 6 * 6.2832; }, i); await wait(450); await shot(i); }
+}
