@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit Zero</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#0b1424;--red:#e8392c;--paper:#f3efe6;font-family:"Avenir Next Condensed","Roboto Condensed",Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:var(--ink);color:var(--paper)}canvas{display:block}
+#ui{position:fixed;inset:0;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:32px;overflow:auto;padding:clamp(20px,5vw,72px);background:linear-gradient(90deg,rgba(11,20,36,.88),rgba(11,20,36,.35) 55%,rgba(11,20,36,.2));}
+.play #ui{display:none}#ui>div{flex:1 1 330px;max-width:560px;min-width:0}
+h1{font-size:clamp(64px,9vw,136px);line-height:.82;margin:0 0 18px;font-weight:800;letter-spacing:-.02em;text-transform:uppercase}
+p{font-size:20px;line-height:1.4;margin:0 0 22px;max-width:44ch}
+button{font:inherit;font-weight:700;font-size:22px;line-height:1;padding:18px 26px;border:0;background:var(--red);color:#fff;cursor:pointer;margin:0 10px 10px 0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+#desk{background:var(--paper);color:var(--ink)}button:disabled{background:#46536b;color:#b8c2d4;cursor:default}button:focus-visible,label:focus-within{outline:3px solid #ffcf5a;outline-offset:2px}
+fieldset{border:0;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0 0 8px;font-weight:600}label{font-size:18px;padding:9px 14px;background:rgba(243,239,230,.12);cursor:pointer}label:has(:checked){background:#ffcf5a;color:var(--ink)}label input{position:absolute;opacity:0}
+#bar{height:6px;background:rgba(255,255,255,.18);margin:0 0 10px}#bar i{display:block;height:100%;width:0;background:var(--red)}.ready #ld{display:none}body:not(.ready) #go{display:none}
+#err:empty{display:none}#keys{pointer-events:auto;flex:1 1 480px;max-width:820px;min-width:0;overflow-x:auto;background:rgba(11,20,36,.82);padding:22px 24px}h2{margin:0 0 12px;font-size:28px;line-height:1}#keys [role=group]{display:flex;gap:8px;margin:0 0 12px}
+#keys table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.25}#keys td,#keys th{text-align:left;vertical-align:top;padding:7px 12px 7px 0;font-weight:500}#keys tr+tr{border-top:1px solid rgba(243,239,230,.14)}#keys th:first-child{color:#ffcf5a;font-weight:600;min-width:7.5em}#keys tr:first-child th{color:#ff8a7e;font-weight:700}
+#keys:has(#rvr:checked) #kkeys,#keys:has(#rkeys:checked) #kvr{display:none}
+@media(max-width:1150px),(max-height:760px){#ui{padding:24px;gap:24px}#keys{padding:14px 16px}#keys table{font-size:14px;line-height:1.15}#keys td,#keys th{padding:4px 8px 4px 0}h2{font-size:22px}h1{font-size:clamp(56px,8vw,96px)}}@media(max-width:600px){#keys{flex-basis:100%}#keys table{min-width:520px}}
+</style></head><body><div id="ui"><div><h1>Unit Zero</h1><p>Giant robots have broken into the city, and yours is parked on the far side of it. Get there on foot, by car or by air. Climb in. Fight back.</p>
+<div id="ld"><div id="bar"><i></i></div><span id="st">Loading</span></div>
+<div id="go"><fieldset><legend>Start from</legend><label><input type="radio" name="ch" value="foot" checked>Beginning</label><label><input type="radio" name="ch" value="car">Car</label><label><input type="radio" name="ch" value="hangar">Hangar</label><label><input type="radio" name="ch" value="battle">Mech battle</label><label><input type="radio" name="ch" value="call">Launch to orbit</label><label><input type="radio" name="ch" value="space">Orbit battle</label><label><input type="radio" name="ch" value="dock">Docking</label></fieldset>
+<button id="vr">Enter VR</button><button id="desk">Play on desktop</button><p id="err" role="alert"></p>
+</div></div><section id="keys" aria-label="Controls"><h2>Controls</h2><div role="group" aria-label="Show controls for"><label><input type="radio" name="k" id="rvr" checked>VR controllers</label><label><input type="radio" name="k" id="rkeys">Keyboard and mouse</label></div><table id="kvr"></table><table id="kkeys"></table></section></div>
+<script type="module" src="/src/main.ts"></script></body></html>
