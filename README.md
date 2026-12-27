@@ -46,3 +46,7 @@ Voices: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apach
 ## Publishing
 
 `.github/workflows/pages.yml` builds and publishes the game to GitHub Pages on every push to `main`. Turn it on once in the repository: Settings > Pages > Source: GitHub Actions.
+
+## How it was made
+
+[RETROSPECTIVE.md](RETROSPECTIVE.md): what was built, how, and lessons for next time.
