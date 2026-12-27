@@ -377,3 +377,21 @@ export async function title({ ev, wait, shot }) {
     if (game.titleCam) { let m = 1e9, at = 0; for (let a = 0; a < 6.284; a += .01) { game.titleCam(a); const p = G.rig.root.position, d = p.y - roof(p.x, p.z); if (d < m) { m = d; at = a; } } out.push(`used path: at least ${m.toFixed(1)} m above everything near it (at ${at.toFixed(2)})`); } return out.join('\n'); }));
   for (let i = 0; i < 6; i++) { await ev(i => { game.titleAt = i / 6 * 6.2832; }, i); await wait(450); await shot(i); }
 }
+/** the link preview picture, public/share.jpg: the player's mech in front of the city. SHARE=<angle index> saves that one, otherwise all angles go to shots/ */
+export async function share({ pg, ev, wait, until }) {
+  await pg.setViewportSize({ width: 1200, height: 630 });
+  await ev(() => { game.begin('battle'); game.hangar.doorOpen = 1; const m = game.mech; m.setView('chase'); m.pos.set(2, 0, -288); m.yaw = 0; m.body.takeDamage = () => {}; });
+  await until('game.mission.units.length>2&&game.mission.units.every(u=>!u.arriving)', 14000); await wait(500);
+  await ev(() => { const m = game.mech; m.yaw = .25; }); await wait(700);
+  await ev(() => {
+    const u = game.ui; game.running = false; for (const k of ['sub', 'obj', 'stat', 'prompt', 'mark', 'ret']) u[k].mesh.scale.setScalar(0); u.fade = u.fadeTarget = 0;
+    const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 52px 60px;background:linear-gradient(90deg,rgba(11,20,36,.82),rgba(11,20,36,.35) 45%,transparent 65%)';
+    d.innerHTML = '<h1 style="font-size:150px;margin:0 0 22px">Unit<br>Zero</h1><p style="font-size:32px;margin:0;font-weight:600">Pilot a giant robot in your browser.<br>VR headset or desktop.</p>'; document.body.append(d);
+  });
+  const A = [[-6, 6, -18, 5.5], [-9, 3, -26, 5], [9, 3, -26, -5], [-13, 2.5, -20, 6]];
+  for (let i = 0; i < A.length; i++) {
+    if (process.env.SHARE && +process.env.SHARE !== i) continue;
+    await ev(([x, y, z, side]) => { const p = game.mech.pos; game.titleCam = () => { const c = G.camera, r = G.rig.root; r.position.set(p.x + x, p.y + y, p.z + z); r.quaternion.identity(); r.scale.setScalar(1); r.updateMatrixWorld(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.up.set(0, 1, 0); const t = p.clone(); t.x += side; t.y += 10; c.lookAt(t); }; }, A[i]);
+    await wait(500); await pg.screenshot(process.env.SHARE ? { path: 'public/share.jpg', type: 'jpeg', quality: 84 } : { path: `shots/share_${i}.png` });
+  }
+}
